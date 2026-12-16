@@ -87,7 +87,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <label for="thang">Số tháng khởi tạo (theo chương trình)</label>
 <input type="number" id="thang" min="1" step="1" inputmode="numeric" value="1">
 <div class="chips" id="mchips"></div>
-<label class="check" id="fullrow" hidden><input type="checkbox" id="full"> Các tháng sau tháng đầu tính giá niêm yết (không giảm 50%)</label>
+<div class="hint">Các tháng khởi tạo đều tính giá niêm yết; giảm 50% chỉ áp dụng khi gia hạn.</div>
+<label class="check"><input type="checkbox" id="le"> Phụ phí điều khiển đơn lẻ (+30% phí thuê bao khởi tạo)</label>
 <label for="kv">Khu vực</label>
 <input type="text" id="kv" value="Hà Nội">
 <div class="chips" id="chips"></div>
@@ -125,20 +126,21 @@ let dcTouched=false;
 
 [1,3,6,9,12].forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k+' tháng';b.onclick=()=>{$('thang').value=k;update()};$('mchips').appendChild(b)});
 
-function calc(n,boxes,travel,months,full){
+function calc(n,boxes,travel,months,le){
   let prev=0,list=0,rows=[];
   for(const [cap,price] of TIERS){const q=Math.max(0,Math.min(n,cap)-prev);if(q){list+=q*price;rows.push([prev+1,Math.min(n,cap),q,price])}prev=cap;if(n<=cap)break}
   const install=1000000+500000*Math.max(0,boxes-1);
   const move=travel?200000:0;
-  const extra=(months-1)*(full?list:list/2);
-  return {list,extra,install,move,setup:list+extra+install+move,monthly:list/2,rows};
+  const sub=list*months;
+  const le30=le?Math.round(sub*0.3):0;
+  return {list,sub,le30,install,move,setup:sub+le30+install+move,monthly:list/2,rows};
 }
 
 function quote(d){
   const extra=[d.boxes>1?d.boxes+' hộp điều khiển':'',d.travel?'phụ phí di chuyển':''].filter(Boolean);
   const mm=String(d.m).padStart(2,'0'),nx=String(d.m+1).padStart(2,'0');
   const cardD='Thanh toán một lần · đã gồm lắp đặt'+(d.travel?', di chuyển':'')+'<br>và '+(d.m>1?mm+' tháng thuê bao đầu tiên':'thuê bao tháng đầu tiên');
-  const sub='Gồm '+mm+' tháng thuê bao đầu tiên, phí lắp đặt'+(d.boxes>1?' ('+d.boxes+' hộp)':'')+(d.travel?' và phụ phí di chuyển':'')+'<br>(hạ tầng đã kéo tập trung dây điện theo tiêu chuẩn)';
+  const sub='Gồm '+mm+' tháng thuê bao đầu tiên, phí lắp đặt'+(d.boxes>1?' ('+d.boxes+' hộp)':'')+(d.le?', phụ phí điều khiển đơn lẻ':'')+(d.travel?' và phụ phí di chuyển':'')+'<br>(hạ tầng đã kéo tập trung dây điện theo tiêu chuẩn)';
   return `<div class="q">
 <div class="hd"><div class="brand"><img alt="" src="${LOGO}"><div><b>BOSKY<span>-</span>TECH</b><small>Giải pháp giám sát thông minh</small></div></div>
 <div class="co"><b>CÔNG TY TNHH BOSKY VIỆT NAM</b><br>LK08, 1 Trần Thủ Độ, Hoàng Liệt, Hoàng Mai, Hà Nội</div></div>
@@ -176,20 +178,19 @@ function update(){
   }else{boxes=hv||1;$('hop').placeholder='1 (tự động khi dưới 20 bàn)';$('hophint').textContent=hv?'':'Dưới 20 bàn: mặc định 1 hộp.'}
   const travel=$('dc').checked;
   const m=Math.max(1,Math.floor(+$('thang').value||1));
-  $('fullrow').hidden=m<2;
-  const full=m>1&&$('full').checked;
+  const le=$('le').checked;
   const ngay=$('ngay').value||today();
-  const r=calc(n,boxes||1,travel,m,full);
-  cur=ok?{n,m,kv,ten:$('ten').value.trim()||'Quý khách hàng',ngay:vnDate(ngay),boxes,travel,r}:null;
+  const r=calc(n,boxes||1,travel,m,le);
+  cur=ok?{n,m,kv,ten:$('ten').value.trim()||'Quý khách hàng',ngay:vnDate(ngay),boxes,travel,le,r}:null;
   $('dl').disabled=$('cp').disabled=!ok;
   if(!ok){$('sum').innerHTML=n?'':'<div class="warn">Nhập số bàn.</div>';$('pv').innerHTML='';$('wrap').style.height='0px';return}
   const tierLines=r.rows.map(([a,b,q,p])=>`<li><span>TB ${a}–${b}: ${q} × ${p.toLocaleString('vi-VN')}</span><span>${fmt(q*p)}</span></li>`).join('');
   $('sum').innerHTML=`<div class="big k"><span>Phí khởi tạo</span><b>${fmt(r.setup)}</b></div>
-<ul>${tierLines}${m>1?`<li><span>Tháng 2–${m}: ${m-1} × ${(full?r.list:r.list/2).toLocaleString('vi-VN')}${full?'':' (giảm 50%)'}</span><span>${fmt(r.extra)}</span></li>`:''}<li><span>Hộp điều khiển (${boxes})</span><span>${fmt(r.install)}</span></li><li><span>Phụ phí di chuyển</span><span>${fmt(r.move)}</span></li></ul>
+<ul>${tierLines}${m>1?`<li><span>× ${m} tháng khởi tạo (giá niêm yết)</span><span>${fmt(r.sub)}</span></li>`:''}${le?`<li><span>Phụ phí điều khiển đơn lẻ 30%</span><span>${fmt(r.le30)}</span></li>`:''}<li><span>Hộp điều khiển (${boxes})</span><span>${fmt(r.install)}</span></li><li><span>Phụ phí di chuyển</span><span>${fmt(r.move)}</span></li></ul>
 <div class="big"><span>Thuê bao / tháng</span><b>${fmt(r.monthly)}</b></div><ul><li><span>50% của ${fmt(r.list)}</span><span>từ tháng thứ ${m+1}</span></li></ul>`;
   const h=quote(cur);$('pv').innerHTML=h;$('off').innerHTML=h;fit();
   cache=null;clearTimeout(timer);const key=JSON.stringify(cur);timer=setTimeout(()=>{png().then(b=>{if(JSON.stringify(cur)===key)cache={key,b}}).catch(()=>{})},700);
-  try{localStorage.setItem('bq',JSON.stringify({ten:$('ten').value,ban:$('ban').value,kv:$('kv').value,hop:$('hop').value,thang:$('thang').value,full:$('full').checked}))}catch(e){}
+  try{localStorage.setItem('bq',JSON.stringify({ten:$('ten').value,ban:$('ban').value,kv:$('kv').value,hop:$('hop').value,thang:$('thang').value,le:$('le').checked}))}catch(e){}
 }
 function fit(){const q=$('pv').firstElementChild;if(!q)return;const s=$('wrap').clientWidth/1080;$('pv').style.transform='scale('+s+')';$('wrap').style.height=q.offsetHeight*s+'px'}
 const ro=new ResizeObserver(fit);ro.observe($('wrap'));
@@ -224,11 +225,11 @@ $('cp').onclick=async()=>{
   catch(e){$('msg').textContent='Trình duyệt không cho sao chép ảnh, hãy dùng nút Tải ảnh PNG.'}
 };
 
-try{const s=JSON.parse(localStorage.getItem('bq')||'null');if(s){$('ten').value=s.ten||'';$('ban').value=s.ban||10;$('kv').value=s.kv||'Hà Nội';$('hop').value=s.hop||'';$('thang').value=s.thang||1;$('full').checked=!!s.full}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('bq')||'null');if(s){$('ten').value=s.ten||'';$('ban').value=s.ban||10;$('kv').value=s.kv||'Hà Nội';$('hop').value=s.hop||'';$('thang').value=s.thang||1;$('le').checked=!!s.le}}catch(e){}
 $('ngay').value=today();
 $('kv').addEventListener('input',()=>{dcTouched=false;update()});
 $('dc').addEventListener('change',()=>{dcTouched=true;update()});
-$('full').addEventListener('change',update);
+$('le').addEventListener('change',update);
 ['ten','ban','hop','ngay','thang'].forEach(i=>$(i).addEventListener('input',update));
 $('f').addEventListener('submit',e=>e.preventDefault());
 update();
