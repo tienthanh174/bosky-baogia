@@ -148,7 +148,7 @@ function quote(d){
   const sub=M?'Thanh toán một lần, gồm '+mm+' tháng thuê bao đầu tiên'+(d.le?' và phụ phí điều khiển đơn lẻ':''):'Gồm '+mm+' tháng thuê bao đầu tiên, phí lắp đặt'+(d.boxes>1?' ('+d.boxes+' hộp)':'')+(d.le?', phụ phí điều khiển đơn lẻ':'')+(d.travel?' và phụ phí di chuyển':'')+'<br>(hạ tầng đã kéo tập trung dây điện theo tiêu chuẩn)';
   return `<div class="q">
 <div class="hd"><div class="brand"><img alt="" src="${LOGO}"><div><b>BOSKY<span>-</span>TECH</b><small>Giải pháp giám sát thông minh</small></div></div>
-<div class="co"><b>CÔNG TY TNHH BOSKY VIỆT NAM</b><br>LK08, 1 Trần Thủ Độ, Hoàng Liệt, Hoàng Mai, Hà Nội</div></div>
+<div class="co"><b>CÔNG TY TNHH BOSKY VIỆT NAM</b><br>Lô 12, Dịch vụ 13, KĐT Tây Nam Linh Đàm, Hoàng Liệt, Hà Nội</div></div>
 <div class="bar"></div>
 <div class="ti"><div><h3>Báo giá</h3><p>Giải pháp giám sát hỗ trợ vận hành Bosky</p></div><div class="dots"><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i></div></div>
 <div class="meta"><div><small>Kính gửi</small><b>${esc(d.ten)}</b></div><div><small>Quy mô</small><b>${d.n} bàn${d.m>1?' · gói '+d.m+' tháng':''}</b></div><div><small>Khu vực</small><b>${esc(d.kv)}</b></div><div><small>Ngày báo giá</small><b>${d.ngay}</b></div></div>
@@ -163,7 +163,7 @@ ${M?`<tr><td class="ce">1</td><td><div class="nm">Phí triển khai</div><div cl
 <tr class="s"><td></td><td>Tổng thanh toán ban đầu</td><td></td><td class="r amt">${fmt(d.r.total)}</td></tr>
 <tr><td class="ce">${M?3:2}</td><td><div class="nm">Phí gia hạn thuê bao tháng</div><div class="sub">Thanh toán hàng tháng, bắt đầu từ tháng thứ ${d.m+1}</div></td><td class="ce">${d.n} bàn</td><td class="r amt">${fmt(d.r.monthly)}<span style="font-size:15px;font-weight:600;color:#6b8580"> / tháng</span></td></tr>
 </table></div>
-<div class="nt"><b>LƯU Ý</b><br>• Thanh toán 100% ngay khi ký hợp đồng.<br>• Miễn phí 15m dây cáp mạng đầu tiên; phát sinh thêm tính 10.000 đ/m.<br>• Báo giá chưa bao gồm chi phí phát sinh tuỳ điều kiện triển khai thực tế tại địa điểm.</div>
+<div class="nt"><b>LƯU Ý</b><br>• Thanh toán 100% ngay khi ký hợp đồng.<br>• Báo giá chưa bao gồm chi phí phát sinh tuỳ điều kiện triển khai thực tế tại địa điểm.</div>
 <div class="ft"><span>Rất mong được đồng hành cùng Quý khách!</span><span>BOSKY TECH</span></div>
 </div>`;
 }
